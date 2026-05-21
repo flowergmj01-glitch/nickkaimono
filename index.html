@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>N4 日本旅遊會話：逛街購物與娛樂篇</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Macaron Background Pattern */
+    body {
+      background-color: #faf5ff; /* purple-50 */
+      background-image: radial-gradient(#e9d5ff 3px, transparent 3px); /* purple-200 */
+      background-size: 40px 40px;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f3e8ff; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+
+    /* Animations */
+    @keyframes bounce-short {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-bounce-short { animation: bounce-short 0.5s ease-in-out 2; }
+    
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+    
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow { animation: spin-slow 1.5s linear infinite; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen flex items-center justify-center p-2 md:p-4 overflow-hidden selection:bg-purple-200">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 16:9 Presentation Container -->
+  <div class="w-full max-w-6xl h-full max-h-[90vh] md:max-h-[850px] bg-white rounded-2xl md:rounded-3xl shadow-[0_15px_40px_rgba(168,85,247,0.2)] flex flex-col overflow-hidden relative border-[4px] md:border-[8px] border-white ring-[4px] ring-purple-200">
+    
+    <!-- Header -->
+    <header class="py-3 md:py-0 md:h-[10%] min-h-[60px] md:min-h-[80px] bg-purple-400 text-white flex items-center justify-between px-3 md:px-8 shrink-0 z-10 shadow-md border-b-4 border-purple-500 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1/2 bg-white/20"></div>
+      <div class="flex items-center gap-2 md:gap-4 relative z-10">
+        <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white flex items-center justify-center font-black text-purple-500 text-lg md:text-xl shadow-[2px_2px_0_#9333ea] border-2 border-purple-200 transform -rotate-6 shrink-0">
+          N4
+        </div>
+        <h1 id="page-title" class="text-base md:text-2xl font-black tracking-wider drop-shadow-md flex items-center gap-2">
+          <!-- Title injected by JS -->
+        </h1>
+      </div>
+      <div class="hidden sm:flex text-sm md:text-xl font-black bg-purple-600 px-4 py-1.5 md:px-5 md:py-2 rounded-full shadow-inner border-2 border-purple-700/50 relative z-10 items-center shrink-0 ml-2">
+        PAGE <span id="current-page-num" class="mx-1 md:mx-2">1</span> <span class="text-purple-300 mr-1 md:mr-2">/</span> <span id="total-page-num">20</span>
+      </div>
+    </header>
+
+    <!-- Content Area (Scrollable to prevent cutoff) -->
+    <main id="app-content" class="flex-1 overflow-y-auto custom-scrollbar relative bg-[#fdfafc]">
+      <!-- Content injected by JS -->
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer class="py-3 md:py-4 bg-white border-t-[4px] border-purple-100 flex items-center justify-between px-2 md:px-10 shrink-0 z-10 relative gap-1 md:gap-4">
+      <button id="btn-prev" class="flex shrink-0 items-center gap-1 md:gap-2 px-3 py-2 md:px-8 md:py-4 rounded-full font-black text-sm md:text-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-purple-50 text-purple-600 border-2 md:border-4 border-purple-200 hover:bg-purple-100 shadow-[2px_2px_0_#e9d5ff] md:shadow-[4px_4px_0_#e9d5ff] active:scale-95 active:shadow-[1px_1px_0_#e9d5ff]">
+        <i class="fa-solid fa-chevron-left"></i> 上一頁
+      </button>
+      
+      <!-- Pagination Dots -->
+      <div id="dots-container" class="flex gap-1 md:gap-1.5 flex-wrap justify-center flex-1 max-w-[50%] md:max-w-full">
+        <!-- Dots injected by JS -->
+      </div>
+
+      <button id="btn-next" class="flex shrink-0 items-center gap-1 md:gap-2 px-3 py-2 md:px-8 md:py-4 rounded-full font-black text-sm md:text-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-purple-400 text-white border-2 md:border-4 border-purple-500 hover:bg-purple-500 shadow-[2px_2px_0_#9333ea] md:shadow-[4px_4px_0_#9333ea] active:scale-95 active:shadow-[1px_1px_0_#9333ea]">
+        下一頁 <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </footer>
+  </div>
+
+<script>
+  // --- Data: 28 Pages Content ---
+  const pagesData = [
+    // --- Block 1: 夾娃娃機 ---
+    {
+      type: 'dialogue', title: 'Unit 1: 挑戰夾娃娃機 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: 'このハムスターのぬいぐるみ、かわいいですね。[取](と)りやすいですか。', cn: '這個倉鼠娃娃好可愛。好抓嗎？' },
+        { speaker: '店員', text: 'そちらは[頭](あたま)が[大](おお)きいので、[少](すこ)し[取](と)りにくいですよ。', cn: '那個頭有點大，所以稍微有點難抓喔。' },
+        { speaker: '客', text: 'じゃあ、[隣](となり)の[小](ちい)さいぬいぐるみはどうですか。', cn: '那，旁邊這個小娃娃呢？' },
+        { speaker: '店員', text: 'そちらのほうが[軽](かる)くて、[取](と)りやすいです。', cn: '那個比較輕，很容易抓。' },
+        { speaker: '客', text: 'わかりました。やってみます！', cn: '了解。我試試看！' },
+        { speaker: '店員', text: 'がんばってくださいね！', cn: '請加油喔！' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 1: 文法解析 (〜やすい / 〜にくい)',
+      grammar: {
+        point: '〜やすい / 〜にくい', meaning: '容易做... / 很難做... (表示動作的難易度或事物的性質)',
+        rule: '動詞「ます形」去「ます」 ＋ やすい / にくい',
+        examples: [
+          { jp: 'このアームは[強](つよ)くて、[取](と)りやすいです。', cn: '這個爪子很強，很容易抓。' },
+          { jp: 'その[箱](はこ)は[重](おも)くて、[動](うご)かしにくいです。', cn: '那個盒子很重，很難移動。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 1: 文法練習 (四選一)',
+      questions: [
+        { q: 'このぬいぐるみは頭が大きくて、（　　）にくいです。', opts: ['取り', '取る', '取って', '取った'], ans: 0, exp: '動詞ます形（取ります）去掉ます，接にくい。' },
+        { q: 'この機械のボタンは大きくて（　　）やすいですね。', opts: ['押す', '押し', '押して', '押した'], ans: 1, exp: '動詞ます形（押します）去掉ます，接やすい。' },
+        { q: '小さな景品は（　　）にくいです。', opts: ['落ちる', '落ちて', '落ち', '落ちた'], ans: 2, exp: '動詞ます形（落ちます）去掉ます，接にくい。' }
+      ]
+    },
+    {
+      type: 'dialogue', title: 'Unit 2: 夾不起來怎麼辦 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: 'あー、アームが[弱](よわ)すぎて、ぜんぜん[取](と)れません。', cn: '唉，爪子太鬆了，根本抓不到。' },
+        { speaker: '店員', text: 'お[客様](きゃくさま)、[少](すこ)し[右](みぎ)を[狙](ねら)いすぎですよ。', cn: '客人，您夾得有點太偏右了喔。' },
+        { speaker: '客', text: 'なるほど…あっ！また[失敗](しっぱい)しました。お金を[使](つか)いすぎました。', cn: '原來如此...啊！又失敗了。我花太多錢了。' },
+        { speaker: '店員', text: 'では、ぬいぐるみを[少](すこ)し[動](うご)かしましょうか。', cn: '那我幫您把娃娃稍微移動一下吧。' },
+        { speaker: '客', text: '本当ですか？ありがとうございます！', cn: '真的嗎？太感謝了！' },
+        { speaker: '店員', text: 'はい、[次](つぎ)はきっと[取](と)れますよ。', cn: '是的，下次一定抓得到喔。' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 2: 文法解析 (〜すぎる)',
+      grammar: {
+        point: '〜すぎる', meaning: '太過於... (表示程度過度，通常帶有負面語氣或超出常理)',
+        rule: '動詞ます去ます / い形去い / な形去な ＋ すぎる',
+        examples: [
+          { jp: 'クレーンゲームでお金を[使](つか)いすぎました。', cn: '玩夾娃娃機花太多錢了。' },
+          { jp: 'この景品は[大](おお)きすぎて、バッグに[入](はい)りません。', cn: '這個獎品太大了，裝不進包包裡。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 2: 文法練習 (四選一)',
+      questions: [
+        { q: 'アームが（　　）すぎて、取れません。', opts: ['弱い', '弱く', '弱', '弱くて'], ans: 2, exp: 'い形容詞（弱い）去掉い，接すぎる。' },
+        { q: '今日はゲームセンターで遊び（　　）ました。', opts: ['遊ぶ', '過ぎ', 'すぎて', 'すぎ'], ans: 1, exp: '動詞ます形（遊びます）去掉ます，接すぎました。' },
+        { q: '少し右を（　　）すぎですよ。', opts: ['狙う', '狙って', '狙い', '狙った'], ans: 2, exp: '動詞ます形（狙います）去掉ます，接すぎる。' }
+      ]
+    },
+    {
+      type: 'gacha', title: '綜合練習 1 (扭蛋測驗)',
+      question: {
+        text: 'あっ、失敗しました。お金を（　　）すぎました。',
+        options: ['1. 使い', '2. 使って', '3. 使う'],
+        correctIndex: 0,
+        explanation: '表示「花太多錢」，動詞「使います」去掉「ます」，接「すぎる」。'
+      }
+    },
+
+    // --- Block 2: 買手機殼 ---
+    {
+      type: 'dialogue', title: 'Unit 3: 挑選手機殼 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: '来週、[新](あたら)しいスマホにするので、ケースを[買](か)っておきたいんです。', cn: '下週要換新手機，想先買好手機殼。' },
+        { speaker: '店員', text: 'どのようなデザインがよろしいですか。', cn: '請問您喜歡什麼樣的設計呢？' },
+        { speaker: '客', text: 'マカロンカラーがいいです。ラベンダーやサクラピンクのような…。', cn: '我想要馬卡龍色系的，像是薰衣草紫或櫻花粉...。' },
+        { speaker: '店員', text: 'では、こちらの[新](あたら)しい紫色のケースはいかがですか。', cn: '那麼，這款新出的紫色手機殼如何呢？' },
+        { speaker: '客', text: 'わぁ、かわいい！これを[買](か)っておきます！', cn: '哇，好可愛！我就先買這個放著！' },
+        { speaker: '店員', text: 'ありがとうございます。', cn: '謝謝您。' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 3: 文法解析 (〜ておく)',
+      grammar: {
+        point: '〜ておく', meaning: '事先做好... / 準備好... (表示為將來做準備或防範未然)',
+        rule: '動詞「て形」 ＋ おく',
+        examples: [
+          { jp: 'スマホが[傷](きず)つかないように、ケースを[買](か)っておきます。', cn: '為了避免手機刮傷，先買好手機殼。' },
+          { jp: '画面にフィルムを[貼](は)っておいてください。', cn: '請事先在螢幕上貼好保護貼。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 3: 文法練習 (四選一)',
+      questions: [
+        { q: '新しいスマホのために、ケースを（　　）おきます。', opts: ['買う', '買って', '買い', '買った'], ans: 1, exp: '表示「事先準備好」，接續在動詞「て形」之後。' },
+        { q: '画面にフィルムを（　　）おきます。', opts: ['貼る', '貼り', '貼って', '貼った'], ans: 2, exp: '「貼る」的て形是「貼って」。' },
+        { q: '出かける前に、スマホを充電（　　）おきましょう。', opts: ['する', 'して', 'し', 'した'], ans: 1, exp: '「充電する」的て形是「充電して」。' }
+      ]
+    },
+    {
+      type: 'dialogue', title: 'Unit 4: 防摔與庫存確認 (情境對話)',
+      dialogue: [
+        { speaker: '店員', text: 'こちらはかわいいだけでなく、落としても割れにくいです。', cn: '這款不僅可愛，就算掉落也不易破裂。' },
+        { speaker: '客', text: 'よかったです。よく手が滑るので、スマホを[落](おと)すかもしれないんです。', cn: '太好了。我常常手滑，可能會把手機弄掉。' },
+        { speaker: '店員', text: 'それに、こちらは[今人気](いまにんき)があるので、[明日](あした)には[売](う)り[切](き)れるかもしれません。', cn: '而且，這款現在很受歡迎，明天可能會缺貨。' },
+        { speaker: '客', text: 'そんなに人気なんですね！じゃあ、[今買](いまか)います。', cn: '這麼搶手啊！那我現在就結帳。' },
+        { speaker: '店員', text: 'かしこまりました。', cn: '好的，沒問題。' },
+        { speaker: '客', text: 'これで[安心](あんしん)して[新](あたら)しいスマホが[使](つか)えます。', cn: '這樣就能安心使用新手機了。' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 4: 文法解析 (〜かもしれない)',
+      grammar: {
+        point: '〜かもしれない', meaning: '可能... / 也許... (表示說話者的推測，可能性約50%)',
+        rule: '普通形 (名詞/な形容詞不加だ) ＋ かもしれない',
+        examples: [
+          { jp: 'このケースは、[明日売](あしたう)り[切](き)れるかもしれません。', cn: '這款手機殼明天可能會賣光。' },
+          { jp: '新しいデザインのほうが[可愛](かわい)いかもしれない。', cn: '新設計的也許比較可愛。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 4: 文法練習 (四選一)',
+      questions: [
+        { q: 'よく手が滑るから、スマホを（　　）かもしれません。', opts: ['落とす', '落とし', '落として', '落とそう'], ans: 0, exp: '動詞普通形直接接「かもしれない」。' },
+        { q: 'この色はすぐ売り（　　）かもしれない。', opts: ['切れるだ', '切れ', '切れて', '切れる'], ans: 3, exp: '動詞普通形直接接「かもしれない」。' },
+        { q: 'このケースは少し（　　）かもしれない。', opts: ['派手だ', '派手な', '派手', '派手に'], ans: 2, exp: 'な形容詞語幹直接接「かもしれない」，不加だ/な。' }
+      ]
+    },
+    {
+      type: 'gacha', title: '綜合練習 2 (扭蛋測驗)',
+      question: {
+        text: '来週のために、かわいいピンク色のケースを（　　）おきます。',
+        options: ['1. 買って', '2. 買う', '3. 買った'],
+        correctIndex: 0,
+        explanation: '「事先買好」使用「〜ておく」，前面接動詞て形。「買う」的て形是「買って」。'
+      }
+    },
+
+    // --- Block 3: 買耳機 ---
+    {
+      type: 'dialogue', title: 'Unit 5: 試聽與音質感受 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: '音楽を聴くためのイヤホンを[探](さが)しているんですが、[試聴](しちょう)できますか。', cn: '我想找聽音樂用的耳機，可以試聽嗎？' },
+        { speaker: '店員', text: 'もちろんです。こちらは最新モデルですよ。', cn: '當然可以。這款是最新型號喔。' },
+        { speaker: '客', text: 'わぁ、[音](おと)がいいですね！[聞](き)けば[聞](き)くほど、[音](おと)の[良](よ)さがわかります。', cn: '哇，音質真好！感覺越聽越好聽。' },
+        { speaker: '店員', text: 'ええ、特にバンドの曲は、ベースの[音](おと)がはっきり聞こえます。', cn: '是的，尤其聽樂團的歌，貝斯的聲音會很清楚。' },
+        { speaker: '客', text: 'King Gnuが好きなので、これにぴったりです！', cn: '我喜歡King Gnu，這款太適合了！' },
+        { speaker: '店員', text: 'はい、このイヤホンは[使](つか)えば[使](つか)うほど、[音](おと)が馴染んできますよ。', cn: '是的，這款耳機用得越久，音效會越順耳喔。' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 5: 文法解析 (〜ば〜ほど)',
+      grammar: {
+        point: '〜ば〜ほど', meaning: '越...越... (表示隨著前項程度增加，後項狀態也隨之加深)',
+        rule: '動詞ば形 ＋ 動詞辭書形 ＋ ほど',
+        examples: [
+          { jp: 'この曲は、[聞](き)けば[聞](き)くほど好きになります。', cn: '這首歌越聽會越喜歡。' },
+          { jp: 'イヤホンは[軽](かる)ければ[軽](かる)いほどいいです。', cn: '耳機越輕越好。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 5: 文法練習 (四選一)',
+      questions: [
+        { q: 'このイヤホンは（　　）ば使うほど、音が良くなります。', opts: ['使う', '使い', '使え', '使って'], ans: 2, exp: '第一部分必須使用動詞「ば形」（使えば）。' },
+        { q: '好きなバンドの曲は、（　　）ば聞くほど感動します。', opts: ['聞け', '聞く', '聞き', '聞いて'], ans: 0, exp: '「聞く」的ば形是「聞けば」。' },
+        { q: '値段は（　　）ければ安いほど嬉しいです。', opts: ['安く', '安い', '安', '安くて'], ans: 2, exp: 'い形容詞去掉「い」加上「ければ」（安ければ）。' }
+      ]
+    },
+    {
+      type: 'dialogue', title: 'Unit 6: 降噪功能與用途 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: 'ところで、ノイズキャンセリング[機能](きのう)はありますか。通勤中にアニメを[見](み)るために、[重要](じゅうよう)なんです。', cn: '對了，有降噪功能嗎？為了在通勤時看動漫，降噪很重要。' },
+        { speaker: '店員', text: 'はい。[騒](さわ)がしい[場所](ばしょ)でも[音声](おんせい)を[楽](たの)しむために、最強の[機能](きのう)がついています。', cn: '有的。為了在吵雜的環境也能享受音訊，這款有最強的降噪功能。' },
+        { speaker: '客', text: '推しのラジオを[聞](き)くためにも、これが必要ですね！', cn: '為了聽推的廣播節目，也很需要這個呢！' },
+        { speaker: '店員', text: 'はい、電車の中でも、クリアに聞こえますよ。', cn: '是的，即使在電車裡也能聽得很清楚喔。' },
+        { speaker: '客', text: 'すばらしいですね！じゃあ、これを[買](か)います。', cn: '太棒了！那我就買這個。' },
+        { speaker: '店員', text: 'ありがとうございます。[新](あたら)しいものをお[持](も)ちしますね。', cn: '謝謝您。我幫您拿全新未拆封的。' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 6: 文法解析 (〜ために)',
+      grammar: {
+        point: '〜ために', meaning: '為了... (表示明確的目的)',
+        rule: '動詞「辭書形」 ＋ ために / 名詞 ＋ の ＋ ために',
+        examples: [
+          { jp: '推しのライブに[行](い)くために、イヤホンで曲を[覚](おぼ)えます。', cn: '為了去推的演唱會，用耳機把歌記熟。' },
+          { jp: 'アニメを[見](み)るために、タブレットを[買](か)いました。', cn: '為了看動漫，買了平板電腦。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 6: 文法練習 (四選一)',
+      questions: [
+        { q: '電車でアニメを（　　）ために、ノイズキャンセリングが必要です。', opts: ['見る', '見', '見て', '見た'], ans: 0, exp: '動詞辭書形（原形）接「ために」。' },
+        { q: 'ライブ（　　）ために、新しい服を買いました。', opts: ['な', 'の', 'だ', 'に'], ans: 1, exp: '名詞接「ために」時，必須加上「の」。' },
+        { q: '推し（　　）ために、一生懸命応援します。', opts: ['が', 'に', 'の', 'を'], ans: 2, exp: '名詞（推し）接「ために」時，必須加上「の」。' }
+      ]
+    },
+    {
+      type: 'gacha', title: '綜合練習 3 (扭蛋測驗)',
+      question: {
+        text: '騒がしい場所でも音楽を（　　）ために、イヤホンを買います。',
+        options: ['1. 楽しむ', '2. 楽しみ', '3. 楽しんで'],
+        correctIndex: 0,
+        explanation: '表示目的「為了享受音樂」，使用動詞辭書形「楽しむ」接「ために」。'
+      }
+    },
+
+    // --- Block 4: 買動漫周邊 ---
+    {
+      type: 'dialogue', title: 'Unit 7: 尋找推的周邊 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: 'すみません、「木苺FRUCTOSE」のグッズはどこですか。', cn: '不好意思，請問「木苺FRUCTOSE」的周邊商品在哪裡？' },
+        { speaker: '店員', text: 'あちらのコーナーです。[壁](かべ)にメンバーのポスターが[貼](は)ってありますよ。', cn: '在那邊的角落。牆上有貼著成員的海報喔。' },
+        { speaker: '客', text: '見つけました！あっ、棚にペンライトが[並](なら)べてありますね。', cn: '找到了！啊，架子上有擺著手燈耶。' },
+        { speaker: '店員', text: 'はい。来月のライブのための新商品です。', cn: '是的。那是下個月演唱會的新商品。' },
+        { speaker: '客', text: '買えました！これでライブに行けます。', cn: '買到了！這樣就可以去演唱會了。' },
+        { speaker: '店員', text: 'ライブ、[楽](たの)しんできてくださいね！', cn: '演唱會請好好享受喔！' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 7: 文法解析 (〜てある)',
+      grammar: {
+        point: '〜てある', meaning: '已經...了 / 處於...狀態 (表示某人有目的地做了某事，其結果狀態保留至今)',
+        rule: '他動詞「て形」 ＋ ある',
+        examples: [
+          { jp: '壁にアイドルのポスターが[貼](は)ってあります。', cn: '牆上貼著偶像的海報。' },
+          { jp: 'ショーケースにグッズが[飾](かざ)ってあります。', cn: '展示櫃裡裝飾著周邊商品。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 7: 文法練習 (四選一)',
+      questions: [
+        { q: '棚にペンライトが（　　）あります。', opts: ['並べる', '並べ', '並べて', '並べた'], ans: 2, exp: '接在動詞「て形」之後，表示動作的結果存留狀態。' },
+        { q: '壁に推しのポスターが（　　）あります。', opts: ['貼る', '貼り', '貼って', '貼った'], ans: 2, exp: '「貼る」的て形是「貼って」。' },
+        { q: 'カバンにアクスタ（壓克力立牌）が（　　）あります。', opts: ['入れる', '入れ', '入れた', '入れて'], ans: 3, exp: '「入れる」的て形是「入れて」。' }
+      ]
+    },
+    {
+      type: 'dialogue', title: 'Unit 8: 限量商品最好現在買 (情境對話)',
+      dialogue: [
+        { speaker: '客', text: 'あの…この[限定版](げんていばん)のアクリルスタンドは、もう[一](ひと)つしかありませんか。', cn: '那個...這個限定版的壓克力立牌只剩一個了嗎？' },
+        { speaker: '店員', text: 'はい。ファンにとても人気なので、今のうちに[買](か)ったほうがいいですよ。', cn: '是的。因為很受粉絲歡迎，最好趁現在買喔。' },
+        { speaker: '客', text: '買おうかな…少し[高](たか)いけど、買わないと絶対に[後悔](こうかい)する。[買](か)ったほうがいいですね！', cn: '要買嗎...有點貴，但不買絕對會後悔。最好還是買下來！' },
+        { speaker: '店員', text: 'その[通](とお)りです。[今回](こんかい)を逃すと、二度と[入荷](にゅうか)しません。', cn: '沒錯。錯過這次就不會再進貨了。' },
+        { speaker: '客', text: '[買](か)います！お[会計](かいけい)をお[願](ねが)いします！', cn: '我買了！請幫我結帳！' },
+        { speaker: '店員', text: 'ありがとうございます！', cn: '非常感謝您！' },
+      ]
+    },
+    {
+      type: 'grammar', title: 'Unit 8: 文法解析 (〜たほうがいい)',
+      grammar: {
+        point: '〜たほうがいい', meaning: '最好... / 最好不要... (給予建議或強烈忠告)',
+        rule: '動詞「た形」 / 動詞「ない形」 ＋ ほうがいいです',
+        examples: [
+          { jp: '人気のグッズは、早く[買](か)ったほうがいいですよ。', cn: '受歡迎的周邊，最好早點買喔。' },
+          { jp: '後悔したくないなら、諦めないほうがいいです。', cn: '如果不想後悔，最好不要放棄。' }
+        ]
+      }
+    },
+    {
+      type: 'grammar_quiz', title: 'Unit 8: 文法練習 (四選一)',
+      questions: [
+        { q: '売り切れる前に、早く（　　）ほうがいいですよ。', opts: ['買う', '買って', '買った', '買わない'], ans: 2, exp: '建議「最好做...」使用動詞「た形」。' },
+        { q: '大切なお金ですから、無駄遣い（　　）ほうがいい。', opts: ['しなく', 'しない', 'しなくて', 'しなかった'], ans: 1, exp: '建議「最好不要做...」使用動詞「ない形」（しない）。' },
+        { q: '限定商品は、今（　　）ほうがいいですよ。', opts: ['予約する', '予約して', '予約した', '予約しない'], ans: 2, exp: '「予約する」的た形是「予約した」。' }
+      ]
+    },
+    {
+      type: 'gacha', title: '綜合練習 4 (扭蛋測驗)',
+      question: {
+        text: '後悔しないように、今（　　）ほうがいいですよ。',
+        options: ['1. 買った', '2. 買う', '3. 買って'],
+        correctIndex: 0,
+        explanation: '建議「最好...」使用「動詞た形 + ほうがいいです」。「買う」的た形是「買った」。'
+      }
+    }
+  ];
+
+  // --- Logic & State ---
+  let currentPage = 0;
+  let totalPages = pagesData.length;
+  let gachaStates = Array(totalPages).fill(null).map(() => ({ stage: 'idle', selected: null }));
+  let grammarQuizStates = Array(totalPages).fill(null).map(() => ({ answers: [null, null, null] }));
+
+  // DOM Elements
+  const appContent = document.getElementById('app-content');
+  const pageTitle = document.getElementById('page-title');
+  const currentPageNum = document.getElementById('current-page-num');
+  const totalPageNum = document.getElementById('total-page-num');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const dotsContainer = document.getElementById('dots-container');
+
+  totalPageNum.textContent = totalPages;
+
+  // Helper: Parse Ruby
+  function parseText(text) {
+    if (!text) return '';
+    return text.replace(/\[(.*?)\]\((.*?)\)/g, '<ruby class="px-[2px] font-bold text-gray-800">$1<rt class="text-[0.65em] text-purple-500 font-medium tracking-tighter">$2</rt></ruby>');
+  }
+
+  // Render Functions
+  function renderDialogue(data) {
+    let html = `
+      <div class="p-6 md:p-8 flex flex-col items-center justify-center min-h-full w-full bg-gradient-to-br from-[#fdf4ff] to-[#f3e8ff] relative">
+        <div class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
+          <i class="fa-regular fa-comments absolute top-10 left-10 text-fuchsia-400 text-6xl transform -rotate-12"></i>
+          <i class="fa-solid fa-heart absolute bottom-20 right-10 text-pink-400 text-6xl transform rotate-12"></i>
+        </div>
+        <div class="w-full max-w-4xl flex flex-col gap-4 z-10">
+    `;
+
+    data.dialogue.forEach(line => {
+      const isCustomer = line.speaker === '客';
+      if (isCustomer) {
+        html += `
+          <div class="flex items-end gap-3 justify-start animate-fade-in">
+            <div class="w-10 h-10 md:w-14 md:h-14 rounded-full bg-pink-200 border-2 border-pink-400 flex items-center justify-center text-pink-700 shadow-sm shrink-0">
+              <i class="fa-solid fa-user text-lg md:text-xl"></i>
+            </div>
+            <div class="max-w-[80%] md:max-w-[75%] rounded-2xl md:rounded-[2rem] px-5 py-3 md:px-6 md:py-4 bg-pink-50 border-2 border-pink-300 rounded-bl-none shadow-sm relative group">
+              <div class="text-sm font-bold mb-1 text-pink-800">お客様 👩</div>
+              <div class="text-lg md:text-xl text-gray-800 leading-relaxed font-bold">${parseText(line.text)}</div>
+              
+              <!-- 隱藏的中文翻譯區域 -->
+              <div class="hidden cn-text mt-3 pt-3 border-t-2 border-pink-200/50 text-pink-800 text-base md:text-lg font-bold animate-fade-in">${line.cn}</div>
+              <!-- 點擊展開按鈕 -->
+              <button onclick="toggleDialogueTranslation(this)" class="mt-2 text-xs md:text-sm bg-pink-200/60 hover:bg-pink-300 text-pink-800 px-3 py-1.5 rounded-full font-bold transition-all active:scale-95 inline-flex items-center gap-1 shadow-sm">
+                <i class="fa-solid fa-language"></i> 中文翻譯
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="flex items-end gap-3 justify-end animate-fade-in">
+            <div class="max-w-[80%] md:max-w-[75%] rounded-2xl md:rounded-[2rem] px-5 py-3 md:px-6 md:py-4 bg-violet-50 border-2 border-violet-300 rounded-br-none shadow-sm relative group text-right">
+              <div class="text-sm font-bold mb-1 text-violet-800">店員さん 🏪</div>
+              <div class="text-lg md:text-xl text-gray-800 leading-relaxed font-bold">${parseText(line.text)}</div>
+              
+              <!-- 隱藏的中文翻譯區域 -->
+              <div class="hidden cn-text mt-3 pt-3 border-t-2 border-violet-200/50 text-violet-800 text-base md:text-lg font-bold animate-fade-in text-left">${line.cn}</div>
+              <!-- 點擊展開按鈕 -->
+              <button onclick="toggleDialogueTranslation(this)" class="mt-2 text-xs md:text-sm bg-violet-200/60 hover:bg-violet-300 text-violet-800 px-3 py-1.5 rounded-full font-bold transition-all active:scale-95 inline-flex items-center gap-1 shadow-sm">
+                <i class="fa-solid fa-language"></i> 中文翻譯
+              </button>
+            </div>
+            <div class="w-10 h-10 md:w-14 md:h-14 rounded-full bg-violet-200 border-2 border-violet-400 flex items-center justify-center text-violet-700 shadow-sm shrink-0">
+              <i class="fa-solid fa-store text-lg md:text-xl"></i>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    html += `</div></div>`;
+    return html;
+  }
+
+  function renderGrammar(data) {
+    let examplesHtml = data.grammar.examples.map((ex, idx) => `
+      <div class="bg-white p-4 md:p-5 rounded-2xl border-2 border-purple-100 shadow-[4px_4px_0px_#e9d5ff] relative overflow-hidden mb-4">
+        <div class="absolute top-0 left-0 w-2 h-full bg-purple-400"></div>
+        <div class="text-xl md:text-2xl font-bold text-gray-800 leading-relaxed ml-3">${parseText(ex.jp)}</div>
+        <div class="mt-3 flex items-center gap-3 ml-3">
+          <button onclick="toggleTranslation(this)" class="text-sm md:text-base bg-purple-400 hover:bg-purple-500 text-white px-4 py-2 rounded-full font-bold shadow-sm active:scale-95 transition-transform">
+            <i class="fa-solid fa-eye mr-1"></i> 顯示中文
+          </button>
+          <div class="translation hidden text-purple-700 text-lg font-bold bg-purple-50 px-3 py-1 rounded-lg animate-fade-in">${ex.cn}</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="min-h-full w-full bg-fuchsia-50 flex flex-col md:flex-row items-center p-6 md:p-8 relative shadow-inner">
+        <i class="fa-solid fa-star absolute top-6 right-8 text-fuchsia-200 text-5xl opacity-50 animate-pulse"></i>
+        
+        <!-- Left: Grammar Info -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center md:pr-8 md:border-r-2 border-dashed border-fuchsia-300 mb-6 md:mb-0">
+          <div class="inline-flex items-center gap-2 bg-fuchsia-400 text-white text-sm md:text-base px-4 py-1.5 rounded-full mb-4 w-max font-black shadow-sm transform -rotate-2">
+            <i class="fa-solid fa-book-open"></i> 重點文法
+          </div>
+          <h3 class="text-3xl md:text-4xl font-black text-fuchsia-900 mb-4 drop-shadow-sm leading-tight">${data.grammar.point}</h3>
+          <p class="text-lg md:text-xl text-fuchsia-800 font-bold mb-5 bg-white/70 p-3 rounded-xl border border-fuchsia-100">${data.grammar.meaning}</p>
+          
+          <div class="bg-purple-100 text-purple-900 border-2 border-purple-200 p-4 rounded-2xl font-bold">
+            <span class="bg-purple-200 text-purple-800 px-2 py-1 rounded text-sm md:text-base block w-max mb-2">接續形態</span>
+            <div class="text-lg md:text-xl leading-relaxed">${data.grammar.rule}</div>
+          </div>
+        </div>
+
+        <!-- Right: Examples -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center md:pl-6">
+          <div class="text-xl font-black text-fuchsia-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-play text-fuchsia-500"></i> 例句練習
+          </div>
+          ${examplesHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGrammarQuiz(data, pageIndex) {
+    const state = grammarQuizStates[pageIndex];
+    let questionsHtml = data.questions.map((q, qIdx) => {
+      let optsHtml = q.opts.map((opt, oIdx) => {
+        let btnClass = "w-full md:flex-1 text-center py-2.5 px-3 rounded-xl border-2 font-bold transition-all ";
+        let iconHtml = '';
+        const isSelected = state.answers[qIdx] === oIdx;
+        const isCorrect = q.ans === oIdx;
+        const hasAnswered = state.answers[qIdx] !== null;
+
+        if (hasAnswered) {
+          if (isCorrect) {
+            btnClass += "bg-lime-100 border-lime-500 text-lime-800 shadow-sm ";
+            iconHtml = '<i class="fa-solid fa-check ml-1 text-lime-500"></i>';
+          } else if (isSelected) {
+            btnClass += "bg-pink-100 border-pink-500 text-pink-800 ";
+            iconHtml = '<i class="fa-solid fa-xmark ml-1 text-pink-500"></i>';
+          } else {
+            btnClass += "bg-gray-50 border-gray-200 text-gray-400 opacity-50 ";
+          }
+        } else {
+          btnClass += "bg-white border-purple-200 hover:bg-purple-50 text-purple-800 cursor-pointer hover:border-purple-400 active:scale-95 ";
+        }
+
+        return `<button onclick="handleGrammarQuizSelect(${pageIndex}, ${qIdx}, ${oIdx})" ${hasAnswered ? 'disabled' : ''} class="${btnClass}">
+                  ${parseText(opt)}${iconHtml}
+                </button>`;
+      }).join('');
+
+      let expHtml = '';
+      if (state.answers[qIdx] !== null) {
+          const correct = state.answers[qIdx] === q.ans;
+          expHtml = `
+            <div class="mt-3 text-sm md:text-base p-3 rounded-xl font-bold border-2 ${correct ? 'bg-lime-50 border-lime-200 text-lime-800' : 'bg-pink-50 border-pink-200 text-pink-800'} animate-fade-in">
+              ${correct ? '⭕ 正解！' : '❌ ざんねん！'} ${q.exp}
+            </div>
+          `;
+      }
+
+      return `
+        <div class="bg-white p-4 md:p-6 rounded-[2rem] border-4 border-purple-100 shadow-[4px_4px_0_#d8b4fe] relative mb-5 md:mb-6">
+          <div class="absolute -top-4 -left-2 bg-purple-500 text-white px-4 py-1 rounded-full font-black text-sm md:text-base shadow-sm transform -rotate-3 border-2 border-white">
+            Q${qIdx + 1}
+          </div>
+          <div class="text-lg md:text-xl font-black text-gray-800 mb-4 ml-2 mt-2 border-b-2 border-dashed border-purple-100 pb-2">
+            ${parseText(q.q)}
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+            ${optsHtml}
+          </div>
+          ${expHtml}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="min-h-full w-full bg-purple-50 p-6 md:p-8 relative overflow-x-hidden">
+        <i class="fa-solid fa-pen-to-square absolute top-6 right-8 text-purple-200 text-6xl transform rotate-12 opacity-50"></i>
+        <div class="max-w-4xl mx-auto z-10 relative">
+          <div class="inline-flex items-center gap-2 bg-purple-500 text-white text-base md:text-lg px-6 py-2 rounded-full mb-6 font-black shadow-[4px_4px_0_#6b21a8] transform -rotate-1">
+            <i class="fa-solid fa-list-check"></i> 選擇題練習 (四選一)
+          </div>
+          ${questionsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGacha(data, pageIndex) {
+    const state = gachaStates[pageIndex];
+    let rightPanelHtml = '';
+
+    if (state.stage === 'idle' || state.stage === 'spinning') {
+      rightPanelHtml = `
+        <div class="h-64 md:h-[24rem] flex flex-col items-center justify-center border-[6px] border-dashed border-pink-300 rounded-[2rem] bg-white/70 shadow-sm w-full">
+          <i class="fa-solid fa-gift text-pink-300 text-6xl md:text-8xl mb-4 ${state.stage === 'spinning' ? 'animate-bounce' : 'animate-pulse'}"></i>
+          <p class="text-2xl md:text-3xl font-black text-pink-400 tracking-widest">コインを入れてね！</p>
+        </div>
+      `;
+    } else {
+      let optionsHtml = data.question.options.map((opt, idx) => {
+        let btnClass = "w-full text-left px-5 py-4 md:px-6 md:py-5 rounded-2xl border-4 transition-all text-lg md:text-xl font-bold flex items-center justify-between ";
+        let iconHtml = '';
+        
+        if (state.stage === 'result') {
+          if (idx === data.question.correctIndex) {
+            btnClass += "bg-lime-100 border-lime-500 text-lime-800 shadow-sm scale-[1.02] z-10";
+            iconHtml = '<i class="fa-solid fa-circle-check text-2xl md:text-3xl text-lime-500"></i>';
+          } else if (idx === state.selected) {
+            btnClass += "bg-pink-100 border-pink-500 text-pink-800 opacity-90";
+            iconHtml = '<i class="fa-solid fa-circle-xmark text-2xl md:text-3xl text-pink-500"></i>';
+          } else {
+            btnClass += "bg-gray-50 border-gray-200 text-gray-400 opacity-50";
+          }
+        } else {
+          btnClass += "bg-fuchsia-50 border-fuchsia-200 hover:border-fuchsia-400 hover:bg-fuchsia-100 text-fuchsia-900 cursor-pointer";
+        }
+
+        return `<button onclick="handleGachaSelect(${pageIndex}, ${idx})" ${state.stage === 'result' ? 'disabled' : ''} class="${btnClass}">
+                  <span>${parseText(opt)}</span>
+                  ${iconHtml}
+                </button>`;
+      }).join('');
+
+      let resultBox = '';
+      if (state.stage === 'result') {
+        const isCorrect = state.selected === data.question.correctIndex;
+        resultBox = `
+          <div class="mt-6 p-4 md:p-5 rounded-2xl text-lg md:text-xl font-bold border-4 animate-bounce-short ${isCorrect ? 'bg-lime-50 border-lime-300 text-lime-800' : 'bg-pink-50 border-pink-300 text-pink-800'}">
+            <div class="flex items-center gap-2 mb-2 text-xl md:text-2xl">
+              ${isCorrect ? '🎉 大正解！' : '💦 ざんねん！'}
+            </div>
+            <p class="font-medium text-base md:text-lg">${data.question.explanation}</p>
+          </div>
+        `;
+      }
+
+      rightPanelHtml = `
+        <div class="bg-white p-6 md:p-8 rounded-[2rem] border-[6px] border-pink-300 shadow-[6px_6px_0_#f472b6] animate-fade-in relative w-full flex flex-col">
+          <div class="absolute -top-5 left-6 bg-purple-500 text-white px-4 py-1.5 rounded-full font-black text-lg border-2 border-white transform -rotate-3">
+            📝 問題
+          </div>
+          <div class="text-xl md:text-2xl font-black text-gray-800 mb-6 mt-4 leading-loose border-b-2 border-dashed border-pink-200 pb-4 text-center">
+            ${parseText(data.question.text)}
+          </div>
+          <div class="space-y-3 flex-1">
+            ${optionsHtml}
+          </div>
+          ${resultBox}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="min-h-full w-full flex flex-col md:flex-row items-center justify-center bg-[#fdf4ff] p-6 md:p-8 gap-8 md:gap-12 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#d946ef 2px, transparent 2px); background-size: 30px 30px;"></div>
+        
+        <!-- Left: Gacha Machine -->
+        <div class="flex-shrink-0 flex flex-col items-center z-10 w-full md:w-auto mt-4 md:mt-0">
+          <div class="w-48 h-48 md:w-56 md:h-56 rounded-t-full border-[8px] md:border-[10px] border-fuchsia-400 bg-white relative overflow-hidden flex flex-wrap justify-center content-end pb-3 gap-1 shadow-inner">
+             ${[...Array(8)].map((_, i) => `<div class="w-10 h-10 md:w-12 md:h-12 rounded-full shadow-md border-[3px] border-white/60 ${['bg-pink-300', 'bg-purple-300', 'bg-fuchsia-300', 'bg-violet-300', 'bg-rose-300'][i%5]} ${state.stage === 'spinning' ? 'animate-bounce' : ''}" style="animation-delay: ${i*0.1}s"></div>`).join('')}
+          </div>
+          <div class="w-56 h-48 md:w-64 md:h-56 bg-fuchsia-400 rounded-b-[2rem] border-[8px] md:border-[10px] border-t-0 border-fuchsia-300 relative shadow-[0_8px_0_#a21caf] flex flex-col items-center pt-6 space-y-4 md:space-y-6 ${state.stage === 'spinning' ? 'animate-pulse' : ''}">
+             <button onclick="handleGachaPush(${pageIndex})" ${state.stage !== 'idle' ? 'disabled' : ''} class="group flex flex-col items-center transition-transform active:scale-90 disabled:opacity-50 z-20">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-yellow-300 rounded-full border-[6px] border-yellow-400 shadow-[0_6px_0_#ca8a04] flex items-center justify-center ${state.stage === 'spinning' ? 'animate-spin-slow' : ''}">
+                   <i class="fa-solid fa-coins text-3xl md:text-4xl text-yellow-700"></i>
+                </div>
+                ${state.stage === 'idle' ? `<span class="mt-3 md:mt-4 font-black text-white bg-pink-500 px-4 py-1.5 rounded-full shadow-sm text-sm md:text-base border-2 border-white animate-bounce">PUSH!</span>` : ''}
+             </button>
+             <div class="w-20 h-16 md:w-24 md:h-16 bg-gray-100 rounded-t-2xl absolute bottom-0 shadow-inner flex justify-center items-end pb-2 border-[4px] border-b-0 border-gray-300">
+                ${(state.stage === 'question' || state.stage === 'result') ? `<div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-purple-300 border-[3px] border-white shadow-sm animate-bounce absolute -bottom-3"></div>` : ''}
+             </div>
+          </div>
+        </div>
+
+        <!-- Right: Question Area -->
+        <div class="w-full max-w-lg z-10">
+          ${rightPanelHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- UI Update ---
+  function updateUI() {
+    const data = pagesData[currentPage];
+    
+    let iconClass = 'fa-book';
+    if (data.type === 'dialogue') iconClass = 'fa-comments';
+    if (data.type === 'gacha') iconClass = 'fa-gamepad';
+    if (data.type === 'grammar_quiz') iconClass = 'fa-list-check';
+    
+    pageTitle.innerHTML = `<i class="fa-solid ${iconClass}"></i> ${data.title}`;
+    currentPageNum.textContent = currentPage + 1;
+    totalPageNum.textContent = totalPages;
+
+    btnPrev.disabled = currentPage === 0;
+    btnNext.disabled = currentPage === totalPages - 1;
+
+    // Build Dots
+    dotsContainer.innerHTML = pagesData.map((_, idx) => `
+      <button onclick="goToPage(${idx})" class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full transition-all border-2 ${currentPage === idx ? 'bg-purple-400 border-purple-500 scale-125' : 'bg-purple-100 border-purple-200 hover:bg-purple-300'}"></button>
+    `).join('');
+
+    // Render Content
+    if (data.type === 'dialogue') {
+      appContent.innerHTML = renderDialogue(data);
+    } else if (data.type === 'grammar') {
+      appContent.innerHTML = renderGrammar(data);
+    } else if (data.type === 'grammar_quiz') {
+      appContent.innerHTML = renderGrammarQuiz(data, currentPage);
+    } else if (data.type === 'gacha') {
+      appContent.innerHTML = renderGacha(data, currentPage);
+    }
+
+    // Scroll top
+    appContent.scrollTop = 0;
+  }
+
+  // --- Actions ---
+  window.goToPage = function(idx) {
+    currentPage = idx;
+    stopConfetti();
+    updateUI();
+  }
+
+  window.toggleTranslation = function(btn) {
+    const div = btn.nextElementSibling;
+    div.classList.toggle('hidden');
+    if(div.classList.contains('hidden')){
+      btn.innerHTML = '<i class="fa-solid fa-eye mr-1"></i> 顯示中文';
+    } else {
+      btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i> 隱藏中文';
+    }
+  }
+
+  window.toggleDialogueTranslation = function(btn) {
+    const div = btn.previousElementSibling; 
+    div.classList.toggle('hidden');
+    if(div.classList.contains('hidden')){
+      btn.innerHTML = '<i class="fa-solid fa-language"></i> 中文翻譯';
+    } else {
+      btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> 隱藏翻譯';
+    }
+  }
+
+  window.handleGrammarQuizSelect = function(pageIndex, qIdx, optIdx) {
+    const state = grammarQuizStates[pageIndex];
+    if (state.answers[qIdx] !== null) return; 
+    state.answers[qIdx] = optIdx;
+    
+    const quizData = pagesData[pageIndex];
+    const allCorrect = quizData.questions.every((q, idx) => state.answers[idx] === q.ans);
+    const allAnswered = state.answers.every(a => a !== null);
+    
+    if (allAnswered && allCorrect) {
+        startConfetti();
+    }
+    
+    updateUI();
+  }
+
+  window.handleGachaPush = function(pageIndex) {
+    if(gachaStates[pageIndex].stage !== 'idle') return;
+    gachaStates[pageIndex].stage = 'spinning';
+    updateUI();
+    
+    setTimeout(() => {
+      gachaStates[pageIndex].stage = 'question';
+      updateUI();
+    }, 1500);
+  }
+
+  window.handleGachaSelect = function(pageIndex, optIdx) {
+    const state = gachaStates[pageIndex];
+    if (state.stage === 'result') return;
+    
+    state.selected = optIdx;
+    state.stage = 'result';
+    
+    if (optIdx === pagesData[pageIndex].question.correctIndex) {
+      startConfetti();
+    }
+    updateUI();
+  }
+
+  btnPrev.addEventListener('click', () => {
+    if (currentPage > 0) goToPage(currentPage - 1);
+  });
+
+  btnNext.addEventListener('click', () => {
+    if (currentPage < totalPages - 1) goToPage(currentPage + 1);
+  });
+
+  // --- Confetti Logic ---
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let confettiParticles = [];
+  let animationId = null;
+  let isConfettiActive = false;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function startConfetti() {
+    isConfettiActive = true;
+    confettiParticles = Array.from({ length: 150 }).map(() => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      vx: (Math.random() - 0.5) * 8,
+      vy: Math.random() * 4 + 3,
+      color: `hsl(${Math.random() * 360}, 100%, 65%)`,
+      size: Math.random() * 12 + 6,
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 15,
+      type: Math.random() > 0.5 ? 'rect' : 'circle'
+    }));
+
+    if (!animationId) renderConfetti();
+  }
+
+  function stopConfetti() {
+    isConfettiActive = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (animationId) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+  }
+
+  function renderConfetti() {
+    if (!isConfettiActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    confettiParticles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotSpeed;
+      if (p.y > canvas.height) {
+        p.y = -20;
+        p.x = Math.random() * canvas.width;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      if (p.type === 'rect') {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size/2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    animationId = requestAnimationFrame(renderConfetti);
+  }
+
+  // Initialize
+  updateUI();
+</script>
+</body>
+</html>
